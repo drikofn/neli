@@ -76,4 +76,34 @@ botao.onclick=()=>{
   botao.hidden=true;carta.style.display='block';mostrar();carta.scrollIntoView({behavior:'smooth'})};
 carta.onclick=()=>{n=(n+1)%pgs.length;mostrar()};
 carta.onkeydown=e=>{if(e.key==='Enter')carta.click()};
+</script><script>
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
+  const solta=(txt,x,y,q,dur,tam=20)=>{
+    const e=document.createElement('span');e.textContent=txt;
+    e.style.cssText=`position:fixed;left:${x}px;top:${y}px;font-size:${tam}px;pointer-events:none;z-index:4`;
+    document.body.appendChild(e);
+    e.animate(q,{duration:dur,easing:'ease-out',fill:'forwards'}).onfinish=()=>e.remove()};
+  const um=a=>a[Math.floor(Math.random()*a.length)];
+  // corações e brilhos subindo
+  setInterval(()=>solta(um(['💜','✨','🤍','🌸']),Math.random()*innerWidth,innerHeight,
+    [{transform:'none',opacity:.9},{transform:`translate(${Math.random()*120-60}px,-${innerHeight+60}px) rotate(180deg)`,opacity:0}],6000,14+Math.random()*16),600);
+  // rastro no dedo
+  let ult=0;
+  addEventListener('pointermove',e=>{if(Date.now()-ult<60)return;ult=Date.now();
+    solta('✨',e.clientX,e.clientY,[{opacity:1},{transform:'translateY(30px) scale(.2)',opacity:0}],700,14)});
+  // explosão de corações no toque
+  addEventListener('pointerdown',e=>{for(let i=0;i<10;i++){const a=i/10*6.283;
+    solta('💜',e.clientX,e.clientY,[{opacity:1},{transform:`translate(${Math.cos(a)*80}px,${Math.sin(a)*80}px)`,opacity:0}],900,16)}});
+  // chuva de confete ao abrir e fogos que continuam
+  document.getElementById('abrir').addEventListener('click',()=>{
+    for(let i=0;i<60;i++)setTimeout(()=>solta(um(['🎉','🎊','⭐','💜']),Math.random()*innerWidth,-30,
+      [{transform:'none'},{transform:`translateY(${innerHeight+60}px) rotate(540deg)`}],3000),i*40);
+    setInterval(()=>{if(!document.hidden)fogo()},2500)});
+}
+// texto escrito letra por letra
+document.getElementById('carta').addEventListener('click',()=>{
+  const p=document.querySelector('.pg.on p:not(.capa)');if(!p)return;
+  const t=p.dataset.t||(p.dataset.t=p.textContent),l=[...t];
+  clearInterval(window.escrita);let i=0;p.textContent='';
+  window.escrita=setInterval(()=>{p.textContent+=l[i++];if(i>=l.length)clearInterval(window.escrita)},35)});
 </script></body></html>
